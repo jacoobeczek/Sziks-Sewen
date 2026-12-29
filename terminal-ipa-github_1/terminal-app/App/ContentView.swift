@@ -76,6 +76,13 @@ struct ContentView: View {
                 .font(.system(size: 36, weight: .bold, design: .monospaced))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+            if !model.error.isEmpty {
+                Text(model.error)
+                    .font(.headline)
+                    .foregroundStyle(.yellow)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+            }
             Keypad(code: $model.code, length: 9) { model.sendPhone(host: host) }
         case .processing:
             ProgressView().controlSize(.large)

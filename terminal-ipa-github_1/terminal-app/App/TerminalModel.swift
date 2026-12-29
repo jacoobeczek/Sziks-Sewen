@@ -19,11 +19,12 @@ final class TerminalModel: ObservableObject {
     @Published var shop = "NETPOS"
     @Published var blik = false
     @Published var code = ""
+    @Published var error = ""
     private var chosen: Bool?
     private var player: AVAudioPlayer?
 
     private func get(_ host: String, _ path: String) async throws -> Data {
-        guard let url = URL(string: "http://\(host):8795\(path)") else { throw URLError(.badURL) }
+        guard let url = URL(string: "http://\(host):9009\(path)") else { throw URLError(.badURL) }
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 3))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return data
@@ -39,6 +40,7 @@ final class TerminalModel: ObservableObject {
                 if s.telefon == true {
                     if phase != .phone {
                         code = ""
+                        error = ""
                         phase = .phone
                     }
                 } else if s.zaplacono {
@@ -82,13 +84,21 @@ final class TerminalModel: ObservableObject {
     func sendPhone(host: String) {
         guard phase == .phone, code.count == 9 else { return }
         let number = code
-        code = ""
+        error = "Szukam karty…"
         Task {
+            guard let url = URL(string: "http://\(host):9009/phone?nr=\(number)") else { return }
             do {
-                _ = try await get(host, "/phone?nr=\(number)")
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
+                if (response as? HTTPURLResponse)?.statusCode == 200 {
+                    code = ""
+                    error = ""
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                } else {
+                    error = String(decoding: data, as: UTF8.self)
+                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                }
             } catch {
-                code = number
+                self.error = "Brak odpowiedzi z komputera"
             }
         }
     }
