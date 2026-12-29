@@ -1,0 +1,26 @@
+name: Terminal
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-26-intel
+    defaults:
+      run:
+        working-directory: terminal-ipa-github_1/terminal-app
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: >
+          xcodebuild -project Terminal.xcodeproj -scheme Terminal -configuration Release
+          -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Terminal.app Payload/
+          zip -r Terminal.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Terminal-ipa
+          path: terminal-ipa-github_1/terminal-app/Terminal.ipa
