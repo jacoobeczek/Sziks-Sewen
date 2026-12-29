@@ -1,0 +1,25 @@
+name: Terminal
+options:
+  bundleIdPrefix: pl.skaner
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Terminal:
+    type: application
+    platform: iOS
+    sources: [App]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Terminal
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        NSLocalNetworkUsageDescription: Połączenie z terminalem na komputerze.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
